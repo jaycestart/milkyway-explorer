@@ -826,15 +826,17 @@ function drawHUD(){
   let region=r<900?'은하 중심부 (팽대부)':r<1700?'팽대부 · 막대 끝':r<DISK_R?'은하 원반':r<HALO_R?'헤일로':'은하 바깥';
   ctx.textAlign='center';
   const m=G.done?null:curM();
-  ctx.fillStyle='rgba(8,12,30,.6)';ctx.fillRect(W/2-230,8,460,m?62:40);
-  label(`은하 중심까지 ${fmtLy(r)} · ${region}`,W/2,28,'#cfe0ff',14);
-  if(m){const d=Math.hypot(m.x-P.x,m.y-P.y);label(`임무 ${G.mi+1}/${MISSIONS.length}: ${m.name} 관측 — ${scanning?'관측 중 '+Math.floor(scanP*100)+'%':fmtLy(d)+' 남음'}`,W/2,54,scanning?'#7dffb0':'#ffe08a',15);
+  const oy=W<1000?122:0; // 좁은 화면에서는 왼쪽 위 상태창과 겹치지 않게 아래로
+  const bw=Math.min(460,W-24);
+  ctx.fillStyle='rgba(8,12,30,.6)';ctx.fillRect(W/2-bw/2,8+oy,bw,m?62:40);
+  label(`은하 중심까지 ${fmtLy(r)} · ${region}`,W/2,28+oy,'#cfe0ff',14);
+  if(m){const d=Math.hypot(m.x-P.x,m.y-P.y);label(`임무 ${G.mi+1}/${MISSIONS.length}: ${m.name} 관측 — ${scanning?'관측 중 '+Math.floor(scanP*100)+'%':fmtLy(d)+' 남음'}`,W/2,54+oy,scanning?'#7dffb0':'#ffe08a',15);
     // 화살표
     const X=sx(m.x),Y=sy(m.y);if(X<0||X>W||Y<0||Y>H){const a=Math.atan2(Y-H/2,X-W/2);const ex=W/2+Math.cos(a)*Math.min(W/2-60,H/2-60)*1,ey=H/2+Math.sin(a)*Math.min(W/2-60,H/2-60);
       const px=clamp(W/2+Math.cos(a)*(W/2-50),50,W-50),py=clamp(H/2+Math.sin(a)*(H/2-50),90,H-50);
       ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle='#ffe08a';ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(-10,-12);ctx.lineTo(-4,0);ctx.lineTo(-10,12);ctx.closePath();ctx.fill();ctx.restore();}}
-  else label('모든 임무 완료! 자유롭게 우리 은하를 탐험하세요',W/2,50,'#8fe3a8',14);
-  if(boss){bar(W/2-200,80,400,14,boss.hp/boss.maxHp,'#ff9a3c','rgba(80,30,0,.6)','해적 모선');}
+  else label('모든 임무 완료! 자유롭게 우리 은하를 탐험하세요',W/2,50+oy,'#8fe3a8',14);
+  if(boss){bar(W/2-bw/2+30,80+oy,bw-60,14,boss.hp/boss.maxHp,'#ff9a3c','rgba(80,30,0,.6)','해적 모선');}
   // 스킬
   const sk=[['Q','방어막',P.cdQ/10,2,40],['Shift','워프',P.cdD/2.5,3,20],['R','초신성',P.cdR/12,5,60]];
   sk.forEach((k,i)=>{const x=16+i*76,y=H-70;const lock=G.lvl<k[3];ctx.fillStyle='rgba(8,12,30,.7)';ctx.fillRect(x,y,68,56);ctx.strokeStyle=lock?'#444':'#5d74d6';ctx.strokeRect(x+.5,y+.5,67,55);
